@@ -4,6 +4,21 @@
 # through to the app. It does no processing of its own, because there is none
 # to do.
 
+# No access logs from anything Caddy serves, not just the two sites below.
+#
+# The per-site `log { output discard }` only covers requests for the domain.
+# A visitor who opens the bare IP address reaches Caddy's own HTTP-to-HTTPS
+# redirect instead, and that wrote a full access line with their IP to the
+# container output. Dropping the access logger from the default log closes
+# that gap for every request, whatever host it names. Startup and certificate
+# messages still come through.
+{
+	log default {
+		output stderr
+		exclude http.log.access
+	}
+}
+
 {$RETROPDF_DOMAIN} {
 	# Access logs off, deliberately.
 	#

@@ -50,6 +50,9 @@ def test_access_logs_are_off():
     keeps whatever uvicorn prints in a file on the host.
     """
     assert "output discard" in CADDYFILE
+    # The bare IP address reaches Caddy's own redirect, outside both sites,
+    # and that logged visitor IPs until the access logger was dropped here.
+    assert "exclude http.log.access" in CADDYFILE
     assert "--no-access-log" in DOCKERFILE
 
 
