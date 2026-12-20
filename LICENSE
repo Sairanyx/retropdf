@@ -1,21 +1,33 @@
-MIT License
+Copyright (c) 2026 Eduard Rednic. All rights reserved.
 
-Copyright (c) 2026 Eduard Rednic
+RetroPDF's source code, design, text, name and logo belong to Eduard Rednic.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The source is public so that anyone can read it and check how RetroPDF
+handles files. You may view it for that purpose. No permission is given to
+copy, modify, publish, distribute, sell or host it, in whole or in part,
+without written permission from the owner. Rights you have by law, or under
+GitHub's Terms of Service, are not affected.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Using the website at https://retropdf.com is free for everyone, for personal
+and commercial work. This notice is about the code, not about using the site.
+
+To ask for permission: hello@retropdf.com
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED. TO THE EXTENT THE LAW ALLOWS, THE OWNER IS NOT LIABLE FOR ANY CLAIM
+OR DAMAGES ARISING FROM THE SOFTWARE OR ITS USE.
+
+Earlier versions
+----------------
+Versions published before 20 December 2026 were released under the MIT
+License. Those versions stay under it.
+
+Third-party parts
+-----------------
+These belong to their own authors and keep their own licences:
+
+  pdf-lib (@cantoo/pdf-lib)   MIT
+  fflate                      MIT
+  pdf.js (pdfjs-dist)         Apache License 2.0
+  Handjet font                SIL Open Font License 1.1
+  IBM Plex Mono font          SIL Open Font License 1.1

@@ -70,4 +70,5 @@ git config core.hooksPath .githooks
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+© 2026 Eduard Rednic. All rights reserved. The code is public so you can check
+it, not for reuse. See [LICENSE](LICENSE).

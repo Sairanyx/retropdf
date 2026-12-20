@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "PDF tools that run in your browser. Files are never uploaded.",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "author": "Eduard Rednic",
   "type": "module",
   "repository": {
