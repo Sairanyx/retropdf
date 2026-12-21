@@ -62,8 +62,15 @@ const DRAG_THRESHOLD = 6
  * the drag finishes somewhere new, and the caller redraws from its own data.
  *
  * Items must carry a data-position attribute giving their index.
+ *
+ * `enabled` says whether dragging does anything right now. The workspace
+ * switches between tools and only some of them reorder pages, so on the rest
+ * a drag has to be refused before it starts. Letting it start and dropping
+ * the result at the end was worse than not starting: the page lifted and
+ * followed the pointer, which says the gesture worked, and then nothing
+ * happened.
  */
-export function makeReorderable(container, onMove) {
+export function makeReorderable(container, onMove, enabled = () => true) {
   let source = null // the item being dragged
   let ghost = null // the shrunken copy that follows the pointer
   let startIndex = -1
@@ -119,6 +126,11 @@ export function makeReorderable(container, onMove) {
   }
 
   container.addEventListener("pointerdown", (event) => {
+    // The current tool does not reorder anything, so there is no drag to
+    // begin. Checked here rather than at the drop, or the page would lift
+    // and follow the pointer before going back where it came from.
+    if (!enabled()) return
+
     // Only a plain left click or a single touch. Anything else is a right
     // click, a second finger, or a button inside the item doing its own job.
     if (event.button !== 0) return

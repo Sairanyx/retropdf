@@ -514,24 +514,29 @@ acceptDroppedFiles(
   },
 )
 
-// Dragging thumbnails reorders them, alongside the arrow buttons.
-makeReorderable(pagesEl, (from, to) => {
-  // Images to PDF keeps its pictures in a list of its own, not in `order`.
-  // Its instructions say to drag them into order, so dragging has to work
-  // there too, not only the arrows.
-  if (currentMode() === "frimages") {
-    const moved = chosenImages.splice(from, 1)[0]
-    chosenImages.splice(to, 0, moved)
-    drawImages()
+// Dragging thumbnails reorders them, alongside the arrow buttons. Only on
+// the tools that put pages in an order: on the rest a page cannot be moved,
+// so it must not lift and follow the pointer as though it could.
+makeReorderable(
+  pagesEl,
+  (from, to) => {
+    // Images to PDF keeps its pictures in a list of its own, not in `order`.
+    // Its instructions say to drag them into order, so dragging has to work
+    // there too, not only the arrows.
+    if (currentMode() === "frimages") {
+      const moved = chosenImages.splice(from, 1)[0]
+      chosenImages.splice(to, 0, moved)
+      drawImages()
+      result.textContent = say("js.order_updated")
+      return
+    }
+    const moved = order.splice(from, 1)[0]
+    order.splice(to, 0, moved)
+    drawPages()
     result.textContent = say("js.order_updated")
-    return
-  }
-  if (modes[currentMode()].controls !== "move") return
-  const moved = order.splice(from, 1)[0]
-  order.splice(to, 0, moved)
-  drawPages()
-  result.textContent = say("js.order_updated")
-})
+  },
+  () => currentMode() === "frimages" || modes[currentMode()].controls === "move",
+)
 
 /**
  * Let go of a pdf.js document and everything it holds.
