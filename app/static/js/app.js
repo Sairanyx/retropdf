@@ -308,6 +308,21 @@ for (const radio of document.querySelectorAll('input[name="mode"]')) {
   })
 }
 
+// Reloading or closing the tab throws away everything open, and there is no
+// copy anywhere else: the files never left this browser, which is the point
+// of the site but also means a stray Ctrl+R costs the reader all their work.
+//
+// The browser shows its own wording here and ignores ours, which is
+// deliberate on their part: a page cannot be allowed to write its own text
+// into a dialogue that looks like it came from the browser. So there is
+// nothing to translate.
+window.addEventListener("beforeunload", (event) => {
+  if (order.length === 0 && chosenImages.length === 0) return
+  event.preventDefault()
+  // Older browsers want a returned string rather than the default prevented.
+  event.returnValue = ""
+})
+
 picker.addEventListener("change", async () => {
   await openFiles(Array.from(picker.files))
   // Let the same file be chosen again later.
