@@ -147,6 +147,7 @@
   "js.empty.split": "Nothing to split.",
   "js.empty.toimages": "There are no pages to export.",
   "js.empty.frimages": "Select at least one image.",
+  "js.confirm.switch_format": "Images to PDF works with pictures, so the PDF pages you have open will be cleared. Any changes you have made will be lost. Continue?",
   "js.opening": "Opening {name}",
   "js.drawing": "Drawing page {n} of {total}",
   "js.rendering": "Rendering {n} of {total}...",

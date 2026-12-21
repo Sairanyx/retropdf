@@ -147,6 +147,7 @@
   "js.empty.split": "No hay nada que dividir.",
   "js.empty.toimages": "No hay páginas que exportar.",
   "js.empty.frimages": "Elige al menos una imagen.",
+  "js.confirm.switch_format": "Imágenes a PDF trabaja con fotos, así que las páginas PDF abiertas se borrarán. Los cambios que haya hecho se perderán. ¿Continuar?",
   "js.opening": "Abriendo {name}",
   "js.drawing": "Dibujando la página {n} de {total}",
   "js.rendering": "Procesando {n} de {total}...",

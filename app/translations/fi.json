@@ -147,6 +147,7 @@
   "js.empty.split": "Ei mitään jaettavaa.",
   "js.empty.toimages": "Vietäviä sivuja ei ole.",
   "js.empty.frimages": "Valitse ainakin yksi kuva.",
+  "js.confirm.switch_format": "Kuvista PDF käsittelee kuvia, joten avoinna olevat PDF sivut tyhjennetään. Tekemäsi muutokset katoavat. Jatketaanko?",
   "js.opening": "Avataan {name}",
   "js.drawing": "Piirretään sivua {n} / {total}",
   "js.rendering": "Käsitellään {n} / {total}...",

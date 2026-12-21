@@ -259,13 +259,36 @@ showOptionsForMode()
 // Images to PDF is the exception, because it takes pictures and everything
 // else takes PDFs. Carrying one across would leave the page showing files
 // the new tool cannot use.
-for (const radio of document.querySelectorAll('input[name="mode"]')) {
-  let wasImages = currentMode() === "frimages"
+//
+// The tool in use, kept in one place rather than one copy per radio. Each
+// radio keeping its own idea of the previous tool was the bug: the second
+// switch into Images to PDF compared against a stale copy, found no change,
+// and left the PDF on screen under a tool that cannot read it.
+let lastMode = currentMode()
 
+const takesImages = (mode) => mode === "frimages"
+
+for (const radio of document.querySelectorAll('input[name="mode"]')) {
   radio.addEventListener("change", () => {
-    const nowImages = currentMode() === "frimages"
-    const formatChanged = nowImages !== wasImages
-    wasImages = nowImages
+    const mode = currentMode()
+    const formatChanged = takesImages(mode) !== takesImages(lastMode)
+
+    // Whatever is open is about to be dropped, and the reader may have spent
+    // a while getting it into shape. Asked before the switch rather than
+    // after, so declining leaves them exactly where they were.
+    if (formatChanged && (order.length || chosenImages.length)) {
+      if (!window.confirm(say("js.confirm.switch_format"))) {
+        // Put the tick back on the tool they were using. Setting `checked`
+        // fires no change event, so this does not come back round.
+        const back = document.querySelector(
+          `input[name="mode"][value="${lastMode}"]`,
+        )
+        if (back) back.checked = true
+        return
+      }
+    }
+
+    lastMode = mode
 
     // Page marks belong to the tool that made them: pages picked to remove
     // are not pages picked to keep.

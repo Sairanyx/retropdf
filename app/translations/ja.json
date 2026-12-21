@@ -147,6 +147,7 @@
   "js.empty.split": "分けるものがありません。",
   "js.empty.toimages": "書き出すページがありません。",
   "js.empty.frimages": "画像を1つ以上選んでください。",
+  "js.confirm.switch_format": "画像からPDFは写真を扱うため、開いているPDFのページは消去されます。加えた変更は失われます。続けますか。",
   "js.opening": "{name} を開いています",
   "js.drawing": "{total} ページ中 {n} ページ目を描いています",
   "js.rendering": "{total} 件中 {n} 件を処理しています...",

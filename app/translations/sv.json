@@ -147,6 +147,7 @@
   "js.empty.split": "Inget att dela.",
   "js.empty.toimages": "Det finns inga sidor att exportera.",
   "js.empty.frimages": "Välj minst en bild.",
+  "js.confirm.switch_format": "Bilder till PDF arbetar med bilder, så de PDF sidor du har öppna rensas. Ändringar du har gjort går förlorade. Vill du fortsätta?",
   "js.opening": "Öppnar {name}",
   "js.drawing": "Ritar sida {n} av {total}",
   "js.rendering": "Bearbetar {n} av {total}...",

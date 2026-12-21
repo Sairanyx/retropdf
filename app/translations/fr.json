@@ -147,6 +147,7 @@
   "js.empty.split": "Rien à diviser.",
   "js.empty.toimages": "Il n'y a aucune page à exporter.",
   "js.empty.frimages": "Choisissez au moins une image.",
+  "js.confirm.switch_format": "Images vers PDF travaille avec des images, donc les pages PDF ouvertes seront effacées. Vos modifications seront perdues. Continuer ?",
   "js.opening": "Ouverture de {name}",
   "js.drawing": "Affichage de la page {n} sur {total}",
   "js.rendering": "Traitement de {n} sur {total}...",

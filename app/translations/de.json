@@ -147,6 +147,7 @@
   "js.empty.split": "Nichts zu teilen.",
   "js.empty.toimages": "Es gibt keine Seiten zum Exportieren.",
   "js.empty.frimages": "Wählen Sie mindestens ein Bild.",
+  "js.confirm.switch_format": "Bilder zu PDF arbeitet mit Bildern, daher werden die geöffneten PDF Seiten geleert. Ihre Änderungen gehen verloren. Fortfahren?",
   "js.opening": "{name} wird geöffnet",
   "js.drawing": "Seite {n} von {total} wird gezeichnet",
   "js.rendering": "{n} von {total} wird verarbeitet...",

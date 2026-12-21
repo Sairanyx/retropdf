@@ -147,6 +147,7 @@
   "js.empty.split": "没有可拆分的内容。",
   "js.empty.toimages": "没有可导出的页面。",
   "js.empty.frimages": "至少选择一张图片。",
+  "js.confirm.switch_format": "图片转PDF处理的是图片，因此已打开的PDF页面将被清除。您所做的更改将会丢失。要继续吗？",
   "js.opening": "正在打开 {name}",
   "js.drawing": "正在绘制第 {n} 页，共 {total} 页",
   "js.rendering": "正在处理第 {n} 个，共 {total} 个...",

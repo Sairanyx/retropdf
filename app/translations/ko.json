@@ -147,6 +147,7 @@
   "js.empty.split": "나눌 것이 없습니다.",
   "js.empty.toimages": "내보낼 쪽이 없습니다.",
   "js.empty.frimages": "이미지를 하나 이상 고르세요.",
+  "js.confirm.switch_format": "이미지를 PDF로 기능은 사진을 다루므로 열려 있는 PDF 페이지가 지워집니다. 작업한 내용은 사라집니다. 계속할까요?",
   "js.opening": "{name} 여는 중",
   "js.drawing": "{total}쪽 가운데 {n}쪽을 그리는 중",
   "js.rendering": "{total} 가운데 {n} 처리 중...",
