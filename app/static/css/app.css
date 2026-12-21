@@ -668,9 +668,13 @@ html {
 /* The footer's own mark, drawn in the markup rather than travelling there.
    It gives the logo at the foot of the page an icon on every screen, since
    the travelling mark only arrives where the trail runs and the trail needs
-   clear space beside the text. Hidden while the real mark is in the slot, so
-   the two are never both there. */
-.mark-landed .brand-end-mark {
+   clear space beside the text.
+
+   Hidden for the whole journey, not only once the real mark has landed. The
+   slot showing an icon from the start gave away the ending: the mark was
+   already home at the foot of the page while the one still travelling had a
+   screenful left to cover. Empty until something arrives is the point. */
+.trail-running .brand-end-mark {
   display: none;
 }
 

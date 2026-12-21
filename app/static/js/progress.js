@@ -258,7 +258,7 @@ function startRoute() {
       slot.classList.remove("travelling")
       slot.classList.remove("arrived")
       // Nothing is travelling, so the footer keeps its own mark.
-      document.body.classList.remove("mark-landed")
+      document.body.classList.remove("trail-running")
       mark.style.transform = ""
       return
     }
@@ -266,6 +266,11 @@ function startRoute() {
 
     const from = origin()
 
+    // The journey is over when the reader reaches the foot of the page, not
+    // before. Ending it earlier meant the mark was already sitting in the
+    // footer logo while there was still page left to scroll, so the last
+    // stretch had nothing travelling down it.
+    //
     // The journey is over when the logo at the foot of the page is on screen,
     // which is not the same as the scroll having bottomed out. Anything below
     // the footer, a margin or a page that simply runs on, would otherwise be
@@ -301,9 +306,10 @@ function startRoute() {
 
     // The footer draws a mark of its own, for the pages and screens where
     // the trail never runs and nothing would otherwise arrive. It steps
-    // aside while the travelling mark is sitting in the slot, so the logo
-    // never shows two.
-    document.body.classList.toggle("mark-landed", landed)
+    // aside for the whole journey, not just once the travelling mark is in
+    // the slot: a logo that already has its icon while the mark is still
+    // halfway down the page says the mark has arrived when it has not.
+    document.body.classList.add("trail-running")
 
     // Page coordinates, used directly: the mark is positioned against the
     // page like its trail is. The offsets centre the shape on the point,
