@@ -89,6 +89,15 @@ async function load(page, files) {
   await page.waitForTimeout(1200)
 }
 
+/** Switch the workspace to a tool, the way clicking its radio would. */
+async function pick(page, mode) {
+  await page.evaluate((value) => {
+    const radio = document.querySelector(`input[name="mode"][value="${value}"]`)
+    radio.checked = true
+    radio.dispatchEvent(new Event("change", { bubbles: true }))
+  }, mode)
+}
+
 /** Click download and keep whatever the browser saved. */
 async function save(page, name) {
   const wait = page.waitForEvent("download", { timeout: 30000 })
@@ -283,11 +292,7 @@ try {
     await load(page, [three])
     // Choosing a file once and running it through several tools is what the
     // workspace is for, so switching keeps what is open.
-    await page.evaluate(() => {
-      const radio = document.querySelector('input[name="mode"][value="extract"]')
-      radio.checked = true
-      radio.dispatchEvent(new Event("change", { bubbles: true }))
-    })
+    await pick(page, "extract")
     await page.waitForTimeout(600)
     check(
       "switching tools keeps the open file",
@@ -296,14 +301,32 @@ try {
       ),
     )
 
+    // Switching between PDF tools more than once still keeps the file. Each
+    // radio used to remember the previous tool separately, so the second
+    // switch compared against a stale answer and got it wrong.
+    for (const tool of ["rotate", "reorder", "remove"]) {
+      await pick(page, tool)
+      await page.waitForTimeout(400)
+    }
+    check(
+      "switching tools repeatedly keeps the open file",
+      await page.evaluate(
+        () => document.querySelectorAll("[data-position]").length === 3,
+      ),
+    )
+
     // Images to PDF is the exception: it takes a different kind of file, so
     // carrying a PDF across would leave the page showing what it cannot use.
-    await page.evaluate(() => {
-      const radio = document.querySelector('input[name="mode"][value="frimages"]')
-      radio.checked = true
-      radio.dispatchEvent(new Event("change", { bubbles: true }))
+    // Because that throws work away, it asks first.
+    let asked = 0
+    page.on("dialog", (dialog) => {
+      asked++
+      dialog.accept()
     })
+
+    await pick(page, "frimages")
     await page.waitForTimeout(600)
+    check("switching to images asks before clearing", asked === 1, "asked " + asked)
     check(
       "switching to images clears the PDF",
       await page.evaluate(
@@ -311,19 +334,94 @@ try {
       ),
     )
 
-    await page.evaluate(() => {
-      const radio = document.querySelector('input[name="mode"][value="extract"]')
-      radio.checked = true
-      radio.dispatchEvent(new Event("change", { bubbles: true }))
-    })
+    await pick(page, "extract")
     await page.waitForTimeout(400)
     await load(page, [three])
     await page.click("[data-position]")
     await page.waitForTimeout(300)
-    const { path } = await save(page, "workspace.pdf")
+    const { path, suggested } = await save(page, "workspace.pdf")
     const n = await pagesIn(path)
     check("the chosen page is saved", n === 1, "got " + n + " pages, wanted 1")
+    // Named after what went in, so the download lands beside the original
+    // rather than as a generic name every run would overwrite.
+    check(
+      "the saved file is named after the original",
+      suggested.startsWith("a") && suggested.endsWith("-extract.pdf"),
+      suggested,
+    )
     check("no page errors", errors.length === 0, errors.join("; "))
+    await page.close()
+  }
+
+  {
+    console.log("\nguards")
+    const { page } = await open(browser, "/workspace")
+
+    // Dragging only reorders on the tools that put pages in an order. On the
+    // rest the page must not lift and follow the pointer, since that says the
+    // gesture worked when nothing will come of it.
+    await load(page, [three])
+    await pick(page, "remove")
+    await page.waitForTimeout(400)
+
+    const first = page.locator("[data-position]").first()
+    // The panel sits below the fold on a tall page, and a pointer cannot be
+    // put on something that is not on screen.
+    await first.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
+    const box = await first.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 2, box.y + box.height / 2, { steps: 10 })
+    check(
+      "no drag starts on a tool that does not reorder",
+      await page.evaluate(
+        () => !document.body.classList.contains("dragging-page"),
+      ),
+    )
+    await page.mouse.up()
+    await page.waitForTimeout(200)
+
+    // The same gesture on a reordering tool does lift the page.
+    await pick(page, "reorder")
+    await page.waitForTimeout(400)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 2, box.y + box.height / 2, { steps: 10 })
+    check(
+      "a drag does start on the reorder tool",
+      await page.evaluate(() =>
+        document.body.classList.contains("dragging-page"),
+      ),
+    )
+    await page.mouse.up()
+    await page.waitForTimeout(300)
+
+    // Leaving with files open throws the work away, so the page asks the
+    // browser to warn first.
+    //
+    // Tested by firing the event and seeing whether our handler cancelled it,
+    // rather than by looking for the dialogue. Whether the dialogue actually
+    // appears is the browser's decision, not ours: Chromium suppresses it
+    // unless the reader has interacted with the page, and does so
+    // inconsistently when driven automatically. Cancelling the event is the
+    // whole of what this code does, so that is what is worth checking.
+    const cancelled = await page.evaluate(() => {
+      const event = new Event("beforeunload", { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    })
+    check("leaving with files open warns first", cancelled)
+
+    // With nothing open there is nothing to lose, so it must not warn.
+    const quiet = await page.evaluate(() => {
+      document.querySelector("#start-over").click()
+      const event = new Event("beforeunload", { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    })
+    check("leaving an empty page does not warn", !quiet)
+
     await page.close()
   }
 } finally {
