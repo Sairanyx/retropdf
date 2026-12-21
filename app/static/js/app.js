@@ -923,6 +923,51 @@ function shortName(name = "file") {
 }
 
 /**
+ * What to call the file the reader is about to save.
+ *
+ * Built from what they opened, so the download lands in their folder next to
+ * the original and reads as belonging to it. A merge of several files says so
+ * rather than silently taking the name of whichever happened to be first,
+ * which looked like the others had been lost.
+ *
+ * Kept short and free of anything a file system objects to: some of these
+ * names come from the file the reader chose, and a name can contain
+ * characters that are fine inside a PDF and not fine as a filename.
+ */
+function outputName(suffix, extension = ".pdf") {
+  const names = [...files.values()]
+
+  let stem
+  if (names.length === 0) {
+    stem = "document"
+  } else if (names.length === 1) {
+    stem = names[0].replace(/\.pdf$/i, "")
+  } else {
+    // Named after the first, with a count, so several merges of different
+    // files do not all arrive as the same name and overwrite each other.
+    stem = `${names[0].replace(/\.pdf$/i, "")}-and-${names.length - 1}-more`
+  }
+
+  return safeName(stem) + suffix + extension
+}
+
+/** Strip anything a file system will not take, and keep the name short. */
+function safeName(stem) {
+  const cleaned = stem
+    // Path separators, and the characters Windows reserves.
+    .replace(/[\\/:*?"<>|]+/g, "-")
+    // Control characters, which no operating system wants in a name.
+    .replace(/[\u0000-\u001f\u007f]+/g, "")
+    .replace(/\s+/g, " ")
+    // A leading dot hides the file on Unix, and a trailing dot or space is
+    // silently dropped by Windows, which turns two names into one.
+    .replace(/^[.\s]+|[.\s]+$/g, "")
+    .slice(0, 60)
+
+  return cleaned || "document"
+}
+
+/**
  * Redraw the pages, sliding each one from where it was.
  *
  * The grid is rebuilt from scratch on every change, so a page that moves
@@ -1032,7 +1077,11 @@ async function downloadSplit() {
   const size = Number(document.querySelector("#split-size").value)
 
   const ranges = splitRanges({ pageCount: order.length, mode: splitMode, after, size })
-  const stem = (files.values().next().value || "document.pdf").replace(/\.pdf$/i, "")
+  // The parts inside the zip are numbered from this, so it is the file's own
+  // name rather than the "and 2 more" form: split takes one file at a time.
+  const stem = safeName(
+    (files.values().next().value || "document.pdf").replace(/\.pdf$/i, ""),
+  )
 
   // Range positions refer to the workspace order, so any reordering or
   // rotation the user did is carried into the parts.
@@ -1087,9 +1136,7 @@ downloadBtn.addEventListener("click", async () => {
       items: items.map(({ doc, page, rotate }) => ({ doc, page, rotate })),
     })
 
-    const first = files.values().next().value || "document.pdf"
-    const name = first.replace(/\.pdf$/i, "") + mode.suffix + ".pdf"
-    save(bytes, name, "application/pdf")
+    save(bytes, outputName(mode.suffix), "application/pdf")
     result.textContent = say("js.saved_pages", { pages: count(items.length, "page") })
   } catch (error) {
     result.textContent = reasonFor(error)
@@ -1190,7 +1237,13 @@ async function downloadImagesToPdf() {
   result.textContent = say("js.building")
   const { bytes, pageCount } = await call("imagesToPdf", { images: chosenImages, fit })
 
-  save(bytes, "images.pdf", "application/pdf")
+  // Named after the pictures that went in, not a fixed "images.pdf" that
+  // every run of the tool would produce and each one overwrite the last.
+  const first = chosenImages[0]?.name.replace(/\.(jpe?g|png)$/i, "") || "images"
+  const stem =
+    chosenImages.length > 1 ? `${first}-and-${chosenImages.length - 1}-more` : first
+
+  save(bytes, safeName(stem) + ".pdf", "application/pdf")
   result.textContent = say("js.saved_pdf", { count: pageCount })
 }
 
@@ -1208,7 +1261,9 @@ async function downloadPdfToImages() {
   const scale = Number(document.querySelector("#export-scale").value)
   const format =
     IMAGE_FORMATS[document.querySelector("#export-format")?.value] || IMAGE_FORMATS.jpg
-  const stem = (files.values().next().value || "document.pdf").replace(/\.pdf$/i, "")
+  const stem = safeName(
+    (files.values().next().value || "document.pdf").replace(/\.pdf$/i, ""),
+  )
 
   // Rendering needs a canvas, which a plain worker does not have, so this
   // runs on the main thread. Each page is drawn then released before the
