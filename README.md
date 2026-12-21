@@ -72,3 +72,7 @@ git config core.hooksPath .githooks
 
 © 2026 Eduard Rednic. All rights reserved. The code is public so you can check
 it, not for reuse. See [LICENSE](LICENSE).
+
+---
+
+Part of my portfolio. More projects and my studies: [journey-to-ai-robotics](https://github.com/Sairanyx/journey-to-ai-robotics)
